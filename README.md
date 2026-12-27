@@ -1,94 +1,117 @@
-# Laboratorio 02 - Docker Compose
 
-Para esta actividad despliego una API hecha en Java con Docker Compose, junto con una base de datos PostgreSQL. La idea es tener 3 copias corriendo de la misma API (todas armadas localmente, no bajadas de internet) más la base de datos.
+# Java Multi-Container Application with Docker Compose
 
-## Qué usé
+Academic project demonstrating the deployment of three Java HTTP API instances and a PostgreSQL 16 database using Docker Compose.
 
-- Una API en Java bien simple, hecha con el servidor HTTP que ya trae el JDK (no usé Spring ni nada externo para no complicarme).
-- PostgreSQL como base de datos.
-- Docker Compose para levantar todo junto.
+## Technologies
 
-## Cómo está organizado
+- Java (JDK HTTP Server)
+- Docker
+- Docker Compose
+- PostgreSQL 16
+- SQL
+- Git and GitHub
 
+## Architecture
+
+The application consists of four containerized services:
+
+| Service | Host port |
+|---|---|
+| Java API - Instance 1 | 3001 |
+| Java API - Instance 2 | 3002 |
+| Java API - Instance 3 | 3003 |
+| PostgreSQL 16 | 5432 |
+
+All containers communicate through a Docker bridge network. PostgreSQL uses a named volume for data persistence and a bind mount for database initialization.
+
+## Project structure
+
+```text
 lab02-docker-compose/
 ├── api/
-│ ├── Dockerfile
-│ └── src/Main.java
+│   ├── Dockerfile
+│   └── src/Main.java
 ├── db-init/
-│ └── init.sql
+│   └── init.sql
+├── screenshots/
 ├── docker-compose.yml
 ├── .env.example
-└── .gitignore
+├── .gitignore
+└── README.md
+```
 
-## Antes de correrlo
+## Getting started
 
-Hay que copiar el archivo de ejemplo de variables de entorno:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sebastrome64/lab02-docker-compose.git
+cd lab02-docker-compose
+```
+
+### 2. Configure environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Y ahí dentro puedes cambiar el usuario, la contraseña o el nombre de la base si quieres. El `.env` real no se sube al repo (está en el .gitignore) porque ahí van las contraseñas.
+On Windows PowerShell:
 
-## Comandos que usé
+```powershell
+Copy-Item .env.example .env
+```
 
-Para levantar todo:
+Configure the database credentials in the `.env` file before starting the services.
+
+### 3. Build and start the containers
+
 ```bash
 docker compose up -d --build
 ```
 
-Para ver si los contenedores están corriendo:
+### 4. Verify running services
+
 ```bash
 docker compose ps
 ```
 
-Para probar que cada instancia responde:
+### 5. Test the API instances
+
 ```bash
 curl http://localhost:3001
 curl http://localhost:3002
 curl http://localhost:3003
 ```
 
-Para ver los logs de algún servicio (por ejemplo si algo no prende):
-```bash
-docker compose logs db
-```
+### 6. Stop the application
 
-Para apagar todo:
 ```bash
 docker compose down
 ```
 
-## Volúmenes que usé
+## Deployment evidence
 
-Usé dos tipos distintos a propósito:
+### Running containers
 
-- Un **volumen con nombre** (`db-data`) para que los datos de Postgres no se borren cada vez que apago y prendo los contenedores.
-- Un **bind mount** que monta la carpeta `db-init` dentro del contenedor, para que corra el script `init.sql` la primera vez que se crea la base de datos.
+![Docker Compose services](./screenshots/docker-compose-ps.png)
 
-## Tipos de red en Docker
+### API instance responses
 
-Investigando encontré que Docker maneja varios tipos de red:
+![API responses](./screenshots/curl-instancias.png)
 
-- **bridge**: es la que usa por defecto, crea una red interna en tu compu para que los contenedores se hablen entre sí. Es la que uso yo en este proyecto.
-- **host**: el contenedor usa directamente la red de tu computadora, sin aislarse.
-- **overlay**: sirve para conectar contenedores que están en máquinas distintas (se usa más en Docker Swarm).
-- **macvlan**: le da al contenedor su propia IP como si fuera un dispositivo más en la red.
-- **none**: el contenedor queda sin red, aislado por completo.
+## Key learning outcomes
 
-## Tipos de volumen en Docker
+- Containerization of Java applications.
+- Multi-container orchestration with Docker Compose.
+- Database configuration and initialization.
+- Docker networking and persistent storage.
+- Environment variable management.
 
-- **Named volumes (con nombre)**: los administra Docker por su cuenta, son la forma recomendada para guardar datos que necesitan persistir.
-- **Bind mounts**: conectan una carpeta de tu compu directamente con una del contenedor. Los uso para el script de inicialización de la BD.
-- **tmpfs**: se guarda solo en la memoria RAM, o sea que cuando apagas el contenedor se pierde todo. No lo usé en este proyecto pero también existe.
+## Author
 
-## Capturas
+**Sebastián José Salazar Aguilar**
 
-**Contenedores corriendo:**
+Systems Engineering and Artificial Intelligence student at UPAO, Peru.
 
-![docker compose ps](./screenshots/docker-compose-ps.png)
-
-**Respuesta de las 3 instancias:**
-
-![curl a las 3 instancias](./screenshots/curl-instancias.png)
-
+[LinkedIn](https://www.linkedin.com/in/sebastian-salazar-70a93533a/)
